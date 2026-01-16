@@ -1,4 +1,11 @@
 ---
+- name: Update pacman config
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    state: present
+    line: "NoExtract = usr/share/bash-completion/completions/_kubectl"
+
 - name: Install Arch system packages (batch 1)
   become: true
   ansible.builtin.package:
