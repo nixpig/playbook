@@ -1,12 +1,5 @@
 ---
 - hosts: localhost
-  vars:
-    HOME: "{{ lookup('env', 'HOME') }}"
-    USER: "{{ lookup('env', 'USER') }}"
-    SSH_KEY_SRC: ".ssh/id_rsa"
-    SSH_KEY_DST: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa"
-    DOTFILES_REPO: "https://github.com/nixpig/dotfiles.git"
-
   pre_tasks:
     - name: Update package cache
       become: true
@@ -14,8 +7,17 @@
         update_cache: true
 
   tasks:
-    - include_tasks: tasks/packages.yml
-    - include_tasks: tasks/shell.yml
-    - include_tasks: tasks/config.yml
-    - include_tasks: tasks/fonts.yml
-    - include_tasks: tasks/themes.yml
+    - name: Install packages
+      include_tasks: tasks/packages/main.yml
+
+    - name: Configure shell
+      include_tasks: tasks/shell.yml
+
+    - name: Configure system
+      include_tasks: tasks/config/main.yml
+
+    - name: Install fonts
+      include_tasks: tasks/fonts.yml
+
+    - name: Install themes
+      include_tasks: tasks/themes.yml

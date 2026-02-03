@@ -1,0 +1,29 @@
+---
+- name: Set timezone
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      timedatectl set-timezone {{ timezone }}
+    fi
+  changed_when: false
+
+- name: Enable Docker on startup
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      systemctl enable --now docker.service
+    fi
+  changed_when: false
+
+- name: Add user to Docker group
+  become: true
+  ansible.builtin.user:
+    name: "{{ user_name }}"
+    groups: docker
+    append: true
+
+- name: Install dotfiles
+  ansible.builtin.shell: |
+    yadm clone -f {{ dotfiles_repo }}
+  args:
+    creates: "{{ home_dir }}/.config/yadm/repo.git"

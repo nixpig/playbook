@@ -1,4 +1,11 @@
 ---
+- name: Get bash path
+  ansible.builtin.command: which bash
+  register: bash_path
+  changed_when: false
+
 - name: Ensure Bash is default login shell
   become: true
-  shell: "chsh -s $(which bash) {{ USER }}"
+  ansible.builtin.user:
+    name: "{{ user_name }}"
+    shell: "{{ bash_path.stdout }}"

@@ -1,0 +1,6 @@
+---
+- name: Include distro-specific package tasks
+  include_tasks: "{{ distro }}.yml"
+
+- name: Include common package tasks
+  include_tasks: common.yml

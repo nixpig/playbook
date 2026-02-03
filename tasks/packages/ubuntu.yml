@@ -1,0 +1,119 @@
+---
+- name: Add PPAs
+  become: true
+  ansible.builtin.apt_repository:
+    repo: "{{ item }}"
+    state: present
+  loop: "{{ ppas }}"
+
+- name: Add Charm repo GPG key
+  become: true
+  ansible.builtin.shell: |
+    mkdir -p /etc/apt/keyrings \
+      && curl -fsSL https://repo.charm.sh/apt/gpg.key | gpg --dearmor -o /etc/apt/keyrings/charm.gpg
+  args:
+    creates: /etc/apt/keyrings/charm.gpg
+
+- name: Add Charm repo
+  become: true
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *"
+    state: present
+    filename: charm
+
+- name: Update apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Install packages
+  become: true
+  ansible.builtin.apt:
+    name: "{{ (packages[item].common | default([])) + (packages[item].ubuntu | default([])) }}"
+    state: present
+  loop: "{{ packages.keys() | list }}"
+  ignore_errors: true
+
+- name: Install snap packages
+  become: true
+  community.general.snap:
+    name: "{{ item.name }}"
+    classic: "{{ item.classic | default(false) }}"
+    state: present
+  loop: "{{ snap_packages }}"
+
+- name: Install rustup
+  ansible.builtin.shell: |
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  args:
+    creates: "{{ home_dir }}/.cargo/bin/rustup"
+
+- name: Install broot
+  ansible.builtin.shell: |
+    curl -o broot -L https://dystroy.org/broot/download/x86_64-linux/broot \
+      && chmod +x broot \
+      && mv broot {{ home_dir }}/.local/bin/
+  args:
+    creates: "{{ home_dir }}/.local/bin/broot"
+
+- name: Create fd symlink
+  become: true
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    dest: /usr/bin/fd
+    state: link
+  ignore_errors: true
+
+- name: Create bat symlink
+  become: true
+  ansible.builtin.file:
+    src: /usr/bin/batcat
+    dest: /usr/bin/bat
+    state: link
+  ignore_errors: true
+
+- name: Install crictl
+  become: true
+  ansible.builtin.shell: |
+    CRICTL_VERSION=$(curl -s https://api.github.com/repos/kubernetes-sigs/cri-tools/releases/latest | grep -Po '"tag_name": "\K[^"]*') \
+      && curl -L "https://github.com/kubernetes-sigs/cri-tools/releases/download/${CRICTL_VERSION}/crictl-${CRICTL_VERSION}-linux-amd64.tar.gz" | tar -xz -C /usr/local/bin
+  args:
+    creates: /usr/local/bin/crictl
+
+- name: Install nerdctl
+  become: true
+  ansible.builtin.shell: |
+    NERDCTL_VERSION=$(curl -s https://api.github.com/repos/containerd/nerdctl/releases/latest | grep -Po '"tag_name": "v\K[^"]*') \
+      && curl -L "https://github.com/containerd/nerdctl/releases/download/v${NERDCTL_VERSION}/nerdctl-${NERDCTL_VERSION}-linux-amd64.tar.gz" | tar -xz -C /usr/local/bin nerdctl
+  args:
+    creates: /usr/local/bin/nerdctl
+
+- name: Install diff-so-fancy
+  become: true
+  ansible.builtin.shell: |
+    curl -L https://raw.githubusercontent.com/so-fancy/diff-so-fancy/master/third_party/build_fatpack/diff-so-fancy -o /usr/local/bin/diff-so-fancy \
+      && chmod +x /usr/local/bin/diff-so-fancy
+  args:
+    creates: /usr/local/bin/diff-so-fancy
+
+- name: Install ueberzug
+  ansible.builtin.shell: |
+    pip3 install --user ueberzug
+  args:
+    creates: "{{ home_dir }}/.local/bin/ueberzug"
+
+- name: Install i3-resurrect
+  ansible.builtin.shell: |
+    pip3 install --user i3-resurrect
+  args:
+    creates: "{{ home_dir }}/.local/bin/i3-resurrect"
+
+- name: Install splatmoji
+  become: true
+  ansible.builtin.shell: |
+    git clone https://github.com/cspeez/splatmoji.git /tmp/splatmoji \
+      && cp /tmp/splatmoji/splatmoji /usr/local/bin/ \
+      && chmod +x /usr/local/bin/splatmoji \
+      && rm -rf /tmp/splatmoji
+  args:
+    creates: /usr/local/bin/splatmoji

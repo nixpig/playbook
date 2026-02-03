@@ -1,23 +1,54 @@
 ---
-- name: Install Catppuccin theme for i3
-  ansible.builtin.shell: |
-    mkdir -p ~/.config/i3 \
-      && cd ~/.config/i3 \
-      && wget -O catppuccin-mocha https://raw.githubusercontent.com/catppuccin/i3/main/themes/catppuccin-mocha
+- name: Create i3 config directory
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/i3"
+    state: directory
+    mode: '0755'
 
-- name: Install Catppuccin theme for GTK
+- name: Install Catppuccin theme for i3
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/catppuccin/i3/main/themes/catppuccin-mocha
+    dest: "{{ home_dir }}/.config/i3/catppuccin-mocha"
+    mode: '0644'
+
+- name: Install Catppuccin theme for GTK (Arch)
   ansible.builtin.shell: |
-    yay -S --noconfirm --answerdiff=None catppuccin-gtk-theme-mocha
+    yay -S --noconfirm --answerdiff=None --needed catppuccin-gtk-theme-mocha
+  when: distro == 'arch'
+
+- name: Install Catppuccin theme for GTK (Ubuntu)
+  ansible.builtin.shell: |
+    mkdir -p {{ home_dir }}/.themes \
+      && wget -q https://github.com/catppuccin/gtk/releases/download/v0.7.1/Catppuccin-Mocha-Standard-Mauve-Dark.zip -O /tmp/catppuccin-gtk.zip \
+      && unzip -o /tmp/catppuccin-gtk.zip -d {{ home_dir }}/.themes/ \
+      && rm -f /tmp/catppuccin-gtk.zip
+  args:
+    creates: "{{ home_dir }}/.themes/Catppuccin-Mocha-Standard-Mauve-Dark"
+  when: distro == 'ubuntu'
+
+- name: Create bat themes directory
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/bat/themes"
+    state: directory
+    mode: '0755'
 
 - name: Install Catppuccin theme for bat
   ansible.builtin.shell: |
-    git clone https://github.com/catppuccin/bat.git \
-      && mkdir -p "$(bat --config-dir)/themes" \
-      && cp -a bat/themes/*.tmTheme "$(bat --config-dir)/themes" \
+    git clone https://github.com/catppuccin/bat.git /tmp/catppuccin-bat \
+      && cp -a /tmp/catppuccin-bat/themes/*.tmTheme {{ home_dir }}/.config/bat/themes/ \
       && bat cache --build \
-      && rm -rf bat
+      && rm -rf /tmp/catppuccin-bat
+  args:
+    creates: "{{ home_dir }}/.config/bat/themes/Catppuccin Mocha.tmTheme"
+
+- name: Create rofi themes directory
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/rofi/themes"
+    state: directory
+    mode: '0755'
 
 - name: Install Catppuccin theme for Rofi
-  ansible.builtin.shell: |
-    mkdir -p ~/.local/share/rofi/themes \
-      && wget https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-mocha.rasi -P ~/.local/share/rofi/themes/
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/catppuccin/rofi/main/basic/.local/share/rofi/themes/catppuccin-mocha.rasi
+    dest: "{{ home_dir }}/.local/share/rofi/themes/catppuccin-mocha.rasi"
+    mode: '0644'

@@ -1,0 +1,113 @@
+---
+- name: Create local bin directory
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/bin"
+    state: directory
+    mode: '0755'
+
+- name: Install ble.sh
+  ansible.builtin.shell: |
+    mkdir -p {{ home_dir }}/.local/share/blesh \
+      && wget -qO- https://github.com/akinomyoga/ble.sh/releases/download/v{{ versions.blesh }}/ble-{{ versions.blesh }}.tar.xz \
+      | tar -C {{ home_dir }}/.local/share/blesh --strip-components=1 -xJvf-
+  args:
+    creates: "{{ home_dir }}/.local/share/blesh/ble.sh"
+
+- name: Configure rust toolchain
+  ansible.builtin.shell: |
+    {{ home_dir }}/.cargo/bin/rustup default stable
+  args:
+    creates: "{{ home_dir }}/.rustup/toolchains/stable-x86_64-unknown-linux-gnu"
+
+- name: Install NPM packages
+  become: true
+  ansible.builtin.shell: |
+    npm install --global {{ npm_packages | join(' ') }}
+
+- name: Install Cargo packages
+  ansible.builtin.shell: |
+    {{ home_dir }}/.cargo/bin/cargo install {{ cargo_packages | join(' ') }}
+
+- name: Install NVM
+  ansible.builtin.shell: |
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
+  args:
+    creates: "{{ home_dir }}/.nvm/nvm.sh"
+
+- name: Install tmux plugin manager
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm
+    dest: "{{ home_dir }}/.tmux/plugins/tpm"
+    depth: 1
+
+- name: Install Turso CLI
+  ansible.builtin.shell: |
+    curl -sSfL https://get.tur.so/install.sh | bash
+  args:
+    creates: "{{ home_dir }}/.turso/turso"
+
+- name: Install Bitwarden CLI
+  become: true
+  ansible.builtin.shell: |
+    bwFilename="bw-linux-{{ versions.bitwarden }}.zip"
+    bwZipUri="https://github.com/bitwarden/clients/releases/download/cli-v{{ versions.bitwarden }}/${bwFilename}"
+    curl -LJO $bwZipUri \
+      && unzip ${bwFilename} \
+      && rm -f ${bwFilename} \
+      && chmod 755 bw \
+      && mv bw /usr/local/bin/bw
+  args:
+    creates: /usr/local/bin/bw
+
+- name: Install rclone
+  become: true
+  ansible.builtin.shell: |
+    curl https://rclone.org/install.sh | bash
+  args:
+    creates: /usr/bin/rclone
+
+- name: Install Ranger DevIcons
+  ansible.builtin.git:
+    repo: https://github.com/alexanderjeurissen/ranger_devicons
+    dest: "{{ home_dir }}/.config/ranger/plugins/ranger_devicons"
+    depth: 1
+
+- name: Install Node.js debugger
+  ansible.builtin.shell: |
+    rm -rf {{ home_dir }}/.local/share/nvim/site/pack/packer/opt/vscode-js-debug \
+      && git clone https://github.com/microsoft/vscode-js-debug {{ home_dir }}/.local/share/nvim/site/pack/packer/opt/vscode-js-debug \
+      && cd {{ home_dir }}/.local/share/nvim/site/pack/packer/opt/vscode-js-debug \
+      && npm install && npm run compile vsDebugServerBundle && mv dist out
+  args:
+    creates: "{{ home_dir }}/.local/share/nvim/site/pack/packer/opt/vscode-js-debug/out"
+
+- name: Install protobufs
+  ansible.builtin.shell: |
+    pbFilename="protoc-{{ versions.protobuf }}-linux-x86_64.zip"
+    pbZipUri="https://github.com/protocolbuffers/protobuf/releases/download/v{{ versions.protobuf }}/${pbFilename}"
+    curl -LJO $pbZipUri \
+      && unzip ${pbFilename} -d {{ home_dir }}/.local/bin/protobuf \
+      && rm ${pbFilename}
+  args:
+    creates: "{{ home_dir }}/.local/bin/protobuf/bin/protoc"
+
+- name: Install Go packages
+  ansible.builtin.shell: |
+    go install {{ item }}
+  loop: "{{ go_packages }}"
+  environment:
+    PATH: "{{ home_dir }}/go/bin:/usr/local/go/bin:{{ ansible_env.PATH }}"
+    GOPATH: "{{ home_dir }}/go"
+
+- name: Install Terraform
+  become: true
+  ansible.builtin.shell: |
+    tfFilename="terraform_{{ versions.terraform }}_linux_amd64.zip"
+    tfZipUri="https://releases.hashicorp.com/terraform/{{ versions.terraform }}/${tfFilename}"
+    curl -LJO $tfZipUri \
+      && unzip ${tfFilename} \
+      && rm -f ${tfFilename} \
+      && chmod 755 terraform \
+      && mv terraform /usr/local/bin/terraform
+  args:
+    creates: /usr/local/bin/terraform

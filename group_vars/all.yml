@@ -1,0 +1,307 @@
+---
+home_dir: "{{ lookup('env', 'HOME') }}"
+user_name: "{{ lookup('env', 'USER') }}"
+
+ssh_key_src: ".ssh/id_rsa"
+ssh_key_dst: "{{ home_dir }}/.ssh/id_rsa"
+
+dotfiles_repo: "https://github.com/nixpig/dotfiles.git"
+
+timezone: "Europe/London"
+
+versions:
+  bitwarden: "2022.11.0"
+  protobuf: "3.18.0"
+  terraform: "1.7.3"
+  blesh: "0.4.0-devel3"
+  nerd_fonts: "3.0.2"
+
+packages:
+  audio:
+    common:
+      - pavucontrol
+      - pulseaudio
+    arch:
+      - alsa-lib
+      - alsa-utils
+      - libpulse
+      - libnl
+      - libxcb
+      - pulseaudio-alsa
+    ubuntu:
+      - libasound2-dev
+      - alsa-utils
+      - libpulse-dev
+      - libnl-3-dev
+      - libxcb1-dev
+
+  browsers:
+    arch:
+      - chromium
+    ubuntu:
+      - chromium-browser
+
+  database:
+    common:
+      - postgresql
+    arch:
+      - dbeaver
+    ubuntu: []
+
+  email:
+    common:
+      - neomutt
+
+  terminal:
+    common:
+      - terminator
+      - yadm
+      - neovim
+      - bash
+      - bash-completion
+      - tmux
+
+  desktop:
+    common:
+      - dunst
+      - feh
+      - i3
+      - i3lock
+      - lxappearance
+      - picom
+      - polybar
+      - rofi
+      - unclutter
+      - xdotool
+      - xss-lock
+      - xcape
+    arch:
+      - gdm
+      - gtk-engines
+      - network-manager-applet
+      - noto-fonts-emoji
+      - python-i3ipc
+      - xorg-setxkbmap
+    ubuntu:
+      - gdm3
+      - gtk2-engines
+      - network-manager-gnome
+      - fonts-noto-color-emoji
+      - python3-i3ipc
+      - x11-xkb-utils
+
+  containers:
+    common:
+      - docker-compose
+    arch:
+      - docker
+      - kompose
+      - kubectl
+      - crictl
+      - minikube
+      - helm
+      - nerdctl
+    ubuntu:
+      - docker.io
+      - helm
+
+  languages:
+    common:
+      - llvm
+      - luarocks
+      - nodejs
+      - npm
+    arch:
+      - go
+      - lua
+      - rustup
+    ubuntu:
+      - golang-go
+      - lua5.4
+
+  core:
+    common:
+      - cmake
+      - clang
+      - curl
+      - wget
+      - git
+      - unzip
+      - ca-certificates
+      - gnupg
+      - bzip2
+      - gawk
+      - gcc
+      - gnome-keyring
+      - gvfs
+      - keychain
+      - make
+      - patch
+      - systemd
+      - strace
+      - time
+      - tree
+      - zip
+      - lsof
+    arch:
+      - linux-headers
+      - apache
+      - base-devel
+      - cronie
+      - libnghttp2
+      - libxcb
+      - linux-tools
+      - ninja
+      - openssl
+      - which
+      - zlib
+    ubuntu:
+      - linux-headers-generic
+      - apache2
+      - build-essential
+      - cron
+      - libnghttp2-dev
+      - libxcb1-dev
+      - linux-tools-generic
+      - ninja-build
+      - libssl-dev
+      - debianutils
+      - zlib1g-dev
+
+  utilities:
+    common:
+      - cloc
+      - fzf
+      - btop
+      - thefuck
+      - httpie
+      - ripgrep
+      - tldr
+      - colordiff
+      - jq
+      - mkcert
+      - certbot
+      - nnn
+      - ranger
+      - neofetch
+      - net-tools
+      - traceroute
+      - whois
+      - tcpdump
+      - nmap
+      - virtualbox
+      - obs-studio
+      - ffmpeg
+      - v4l2loopback-dkms
+      - maim
+      - colormake
+      - makepasswd
+    arch:
+      - python-libtmux
+      - bat
+      - exa
+      - broot
+      - diff-so-fancy
+      - fd
+      - yank
+      - gst-libav
+      - gst-plugins-bad
+      - gst-plugins-ugly
+      - certbot-nginx
+      - lazygit
+      - inetutils
+      - dnsutils
+      - ueberzug
+      - android-tools
+      - android-udev
+      - droidcam
+      - elgato-keylight
+      - vhs
+    ubuntu:
+      - python3-libtmux
+      - bat
+      - exa
+      - fd-find
+      - yank
+      - gstreamer1.0-libav
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-plugins-ugly
+      - python3-certbot-nginx
+      - dnsutils
+      - adb
+      - android-sdk-platform-tools-common
+      - vhs
+
+aur_packages:
+  - azure-cli-bin
+  - firefox
+  - i3-resurrect
+  - splatmoji-git
+  - makepasswd
+  - vhs
+  - mssql-tools
+  - colormake
+  - quadcastrgb
+  - grpcurl
+  - goreleaser-bin
+  - catppuccin-gtk-theme-mocha
+
+snap_packages:
+  - name: dbeaver-ce
+    classic: false
+  - name: firefox
+    classic: false
+  - name: code
+    classic: true
+  - name: azure-cli
+    classic: false
+  - name: kubectl
+    classic: true
+  - name: minikube
+    classic: false
+  - name: kompose
+    classic: false
+  - name: grpcurl
+    classic: false
+  - name: goreleaser
+    classic: false
+  - name: lazygit
+    classic: false
+
+ppas:
+  - ppa:aslatter/ppa
+  - ppa:regolith-linux/release
+
+charm_repo: true
+
+npm_packages:
+  - "@fsouza/prettierd"
+  - "@tailwindcss/language-server"
+  - eslint
+  - eslint_d
+  - git-cz
+  - "n"
+  - prettier
+  - redis-cli
+  - tree-sitter-cli
+  - ts-node
+  - typescript
+  - typescript-language-server
+  - vscode-langservers-extracted
+  - yarn
+  - sloc
+
+cargo_packages:
+  - cargo-edit
+  - cargo-tarpaulin
+  - cargo-watch
+  - cargo-audit
+  - cargo-expand
+  - hyperfine
+
+go_packages:
+  - github.com/segmentio/golines@latest
+  - golang.org/x/perf/cmd/benchstat@latest
+  - github.com/mikefarah/yq/v4@latest
+  - google.golang.org/protobuf/cmd/protoc-gen-go@latest
+  - google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest

@@ -1,0 +1,29 @@
+---
+- name: Install keymaps
+  become: true
+  ansible.builtin.shell: |
+    wget https://mirrors.edge.kernel.org/pub/linux/utils/kbd/kbd-2.5.1.tar.gz -O /tmp/kbd-2.5.1.tar.gz \
+      && cd /tmp/ && tar xzf kbd-2.5.1.tar.gz \
+      && mkdir -p /usr/share/keymaps \
+      && cp -Rp /tmp/kbd-2.5.1/data/keymaps/* /usr/share/keymaps/ \
+      && rm -rf /tmp/kbd-2.5.1*
+  args:
+    creates: /usr/share/keymaps/i386
+
+- name: Set keymap
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      localectl set-keymap us
+    else
+      echo "System not booted using systemd; unable to set keymaps. Remember to do this later"
+    fi
+  changed_when: false
+
+- name: Enable GDM on startup
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      systemctl enable {{ display_manager }}
+    fi
+  changed_when: false

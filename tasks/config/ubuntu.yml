@@ -1,0 +1,25 @@
+---
+- name: Set keyboard layout
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      localectl set-x11-keymap us
+    fi
+  changed_when: false
+
+- name: Enable GDM3 on startup
+  become: true
+  ansible.builtin.shell: |
+    if $(systemd-notify --booted); then
+      systemctl enable {{ display_manager }}
+    fi
+  changed_when: false
+
+- name: Set default display manager to GDM3
+  become: true
+  ansible.builtin.debconf:
+    name: gdm3
+    question: shared/default-x-display-manager
+    value: gdm3
+    vtype: select
+  ignore_errors: true

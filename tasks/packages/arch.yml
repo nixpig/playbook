@@ -1,0 +1,29 @@
+---
+- name: Update pacman config
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    state: present
+    line: "NoExtract = usr/share/bash-completion/completions/_kubectl"
+
+- name: Install packages
+  become: true
+  ansible.builtin.package:
+    name: "{{ (packages[item].common | default([])) + (packages[item].arch | default([])) }}"
+    state: present
+  loop: "{{ packages.keys() | list }}"
+
+- name: Install yay
+  ansible.builtin.shell: |
+    if ! command -v yay &> /dev/null; then
+      git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin \
+        && cd /tmp/yay-bin \
+        && makepkg -si --noconfirm \
+        && rm -rf /tmp/yay-bin
+    fi
+  args:
+    creates: /usr/bin/yay
+
+- name: Install AUR packages
+  ansible.builtin.shell: |
+    yay -S --noconfirm --answerdiff=None --needed {{ aur_packages | join(' ') }}

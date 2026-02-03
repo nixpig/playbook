@@ -1,25 +1,36 @@
 ---
-- name: Make .fonts directory
-  ansible.builtin.shell: |
-    mkdir {{ HOME }}/.fonts
+- name: Create .fonts directory
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.fonts"
+    state: directory
+    mode: '0755'
 
 - name: Install patched Operator Mono font
-  become: true
   ansible.builtin.shell: |
-    eval $(ssh-agent -s) && ssh-add {{ SSH_KEY_DST }} \
-      && git clone git@github.com:nixpig/operator-mono-powerline-ligatures.git \
-      && cp -Ra operator-mono-powerline-ligatures/* {{ HOME }}/.fonts/ \
-      && rm -rf operator-mono-powerline-ligatures \
-      && chown {{ USER }}:{{ USER }} {{ HOME }}/.fonts/* \
-      && chmod 644 {{ HOME }}/.fonts/* \
+    eval $(ssh-agent -s) && ssh-add {{ ssh_key_dst }} \
+      && git clone git@github.com:nixpig/operator-mono-powerline-ligatures.git /tmp/operator-mono \
+      && cp -Ra /tmp/operator-mono/* {{ home_dir }}/.fonts/ \
+      && rm -rf /tmp/operator-mono \
       && fc-cache -fv
+  args:
+    creates: "{{ home_dir }}/.fonts/OperatorMono-Book.otf"
 
-- name: Install Nerd font
+- name: Install Nerd Fonts - Symbols Only
   ansible.builtin.shell: |
-    wget https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/NerdFontsSymbolsOnly.zip \
-      && unzip -o NerdFontsSymbolsOnly.zip -d ~/.fonts/ \
-      && rm -rf NerdFontsSymbolsOnly.zip \
-      && wget https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/JetBrainsMono.zip \
-      && unzip -o JetBrainsMono.zip -d ~/.fonts/ \
-      && rm -rf JetBrainsMono.zip \
-      && fc-cache -fv
+    wget -q https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ versions.nerd_fonts }}/NerdFontsSymbolsOnly.zip -O /tmp/NerdFontsSymbolsOnly.zip \
+      && unzip -o /tmp/NerdFontsSymbolsOnly.zip -d {{ home_dir }}/.fonts/ \
+      && rm -f /tmp/NerdFontsSymbolsOnly.zip
+  args:
+    creates: "{{ home_dir }}/.fonts/SymbolsNerdFont-Regular.ttf"
+
+- name: Install Nerd Fonts - JetBrains Mono
+  ansible.builtin.shell: |
+    wget -q https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ versions.nerd_fonts }}/JetBrainsMono.zip -O /tmp/JetBrainsMono.zip \
+      && unzip -o /tmp/JetBrainsMono.zip -d {{ home_dir }}/.fonts/ \
+      && rm -f /tmp/JetBrainsMono.zip
+  args:
+    creates: "{{ home_dir }}/.fonts/JetBrainsMonoNerdFont-Regular.ttf"
+
+- name: Rebuild font cache
+  ansible.builtin.shell: fc-cache -fv
+  changed_when: false
